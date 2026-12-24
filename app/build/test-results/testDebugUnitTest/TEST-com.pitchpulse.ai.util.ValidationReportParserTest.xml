@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.pitchpulse.ai.util.ValidationReportParserTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-21T19:23:29.663Z" hostname="khushbus-MacBook-Pro.local" time="0.017">
+  <properties/>
+  <testcase name="valid structured JSON parses into ValidationReport" classname="com.pitchpulse.ai.util.ValidationReportParserTest" time="0.016"/>
+  <testcase name="markdown fenced JSON is stripped and parsed" classname="com.pitchpulse.ai.util.ValidationReportParserTest" time="0.0"/>
+  <testcase name="malformed JSON returns failure" classname="com.pitchpulse.ai.util.ValidationReportParserTest" time="0.0"/>
+  <testcase name="wrong interview question count returns failure" classname="com.pitchpulse.ai.util.ValidationReportParserTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

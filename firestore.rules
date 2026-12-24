@@ -1,0 +1,176 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: pitch_briefs
+    // Document ID: {briefId} (auto-generated Firestore document ID)
+    // Fields:
+    //   - id: string (required, immutable, must equal briefId, 1..128 chars)
+    //   - pitch: string (required, immutable, 1..2000 chars)
+    //   - targetCustomer: string (required, 1..500 chars)
+    //   - status: string (required, enum: ['SUBMITTED', 'ANALYZING', 'COMPLETED', 'APPROVED', 'FAILED'])
+    //   - problem: string (required, 0..2000 chars)
+    //   - solution: string (required, 0..2000 chars)
+    //   - assumptions: list (required, max 20 items)
+    //   - biggestRisk: string (required, 0..1000 chars)
+    //   - competitorSummary: string (required, 0..2000 chars)
+    //   - interviewQuestions: list (required, max 10 items)
+    //   - approved: bool (required, must be false on create; true only when status == 'APPROVED')
+    //   - createdAt: timestamp (required, immutable)
+    //
+    // ===============================================================
+    // SECURITY POSTURE NOTICE (MVP - NO FIREBASE AUTH YET)
+    // ===============================================================
+    //
+    // WARNING: This MVP does NOT yet implement Firebase Authentication.
+    // Consequently, read, create, and update operations on `pitch_briefs`
+    // are currently open to unauthenticated clients. This is NOT safe
+    // for production deployment.
+    //
+    // BEFORE PRODUCTION LAUNCH:
+    // 1. Enable Firebase Authentication (e.g., Anonymous, Email/Password, or Google Sign-In).
+    // 2. Add an `ownerId: string` field to `pitch_briefs` documents, set to
+    //    `request.auth.uid` on creation and marked immutable on update.
+    // 3. Replace the unauthenticated MVP checks below with:
+    //      - allow read: if isAuthenticated() && isDocOwner();
+    //      - allow create: if isAuthenticated() && uidUnchanged() && ...;
+    //      - allow update: if isAuthenticated() && isDocOwner() && uidNotModified() && ...;
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Future auth helper (enable once Firebase Authentication is integrated)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Future ownership helper (requires `ownerId` field on documents)
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.ownerId;
+    }
+
+    // Validate that the document contains all required fields
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed fields (no schema pollution)
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate string type and length bounds
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate list type and max size bound
+    function isValidList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    // Ensure specified immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // ===============================================================
+
+    function pitchBriefFields() {
+      return [
+        'id',
+        'pitch',
+        'targetCustomer',
+        'status',
+        'problem',
+        'solution',
+        'assumptions',
+        'biggestRisk',
+        'competitorSummary',
+        'interviewQuestions',
+        'approved',
+        'createdAt'
+      ];
+    }
+
+    function isValidPitchStatus(status) {
+      return status is string &&
+        status in ['SUBMITTED', 'ANALYZING', 'COMPLETED', 'APPROVED', 'FAILED'];
+    }
+
+    function isValidPitchBrief(data, briefId) {
+      return hasRequiredFields(data, pitchBriefFields()) &&
+        hasOnlyAllowedFields(data, pitchBriefFields()) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == briefId &&
+        isValidString(data.pitch, 1, 2000) &&
+        isValidString(data.targetCustomer, 1, 500) &&
+        isValidPitchStatus(data.status) &&
+        isValidString(data.problem, 0, 2000) &&
+        isValidString(data.solution, 0, 2000) &&
+        isValidList(data.assumptions, 20) &&
+        isValidString(data.biggestRisk, 0, 1000) &&
+        isValidString(data.competitorSummary, 0, 2000) &&
+        isValidList(data.interviewQuestions, 10) &&
+        data.approved is bool &&
+        (data.status == 'APPROVED' ? data.approved == true : data.approved == false) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidInitialPitchBrief(data) {
+      return data.status == 'SUBMITTED' &&
+        data.approved == false;
+    }
+
+    function isValidStatusTransition() {
+      let prev = resource.data.status;
+      let next = request.resource.data.status;
+
+      return (prev == 'SUBMITTED' && next in ['ANALYZING', 'FAILED']) ||
+        (prev == 'ANALYZING' && next in ['COMPLETED', 'FAILED']) ||
+        (prev == 'FAILED' && next == 'ANALYZING') ||
+        (prev == 'COMPLETED' && next == 'APPROVED');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /pitch_briefs/{briefId} {
+      // MVP: Public read access while Firebase Auth is not yet implemented.
+      // TODO(prod): Restrict to `isAuthenticated() && isDocOwner()`.
+      allow read: if true;
+
+      // Create must pass full schema validation and start in SUBMITTED / unapproved state.
+      // TODO(prod): Require `isAuthenticated()` and `request.resource.data.ownerId == request.auth.uid`.
+      allow create: if isValidPitchBrief(request.resource.data, briefId) &&
+        isValidInitialPitchBrief(request.resource.data);
+
+      // Update must pass full schema validation, preserve immutable fields, and follow valid transitions.
+      // TODO(prod): Require `isAuthenticated() && isDocOwner()` and `ownerId` immutability.
+      allow update: if isValidPitchBrief(request.resource.data, briefId) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt', 'pitch']) &&
+        isValidStatusTransition();
+
+      // Deletes are explicitly denied.
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,1 @@
+-keep,allowobfuscation,allowshrinking class com.pitchpulse.ai.ui.screens.analysis.AnalysisViewModel

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gcm_defaultSenderId" translatable="false">955008659904</string>
+    <string name="google_api_key" translatable="false">AIzaSyACji1W11ozAUpqcajRUsXaHRa086GLjCI</string>
+    <string name="google_app_id" translatable="false">1:955008659904:android:cc62e90619a3e27ccb5825</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyACji1W11ozAUpqcajRUsXaHRa086GLjCI</string>
+    <string name="google_storage_bucket" translatable="false">pitchpulse-ai-202612.firebasestorage.app</string>
+    <string name="project_id" translatable="false">pitchpulse-ai-202612</string>
+</resources>

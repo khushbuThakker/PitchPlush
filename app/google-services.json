@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "955008659904",
+    "project_id": "pitchpulse-ai-202612",
+    "storage_bucket": "pitchpulse-ai-202612.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:955008659904:android:cc62e90619a3e27ccb5825",
+        "android_client_info": {
+          "package_name": "com.pitchpulse.ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACji1W11ozAUpqcajRUsXaHRa086GLjCI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

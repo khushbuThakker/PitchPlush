@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.pitchpulse.ai.data.repository.DemoPitchRepositoryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-21T19:23:29.496Z" hostname="khushbus-MacBook-Pro.local" time="0.164">
+  <properties/>
+  <testcase name="demo repository supports full submit analyze and approve lifecycle" classname="com.pitchpulse.ai.data.repository.DemoPitchRepositoryTest" time="0.164"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.pitchpulse.ai.app-mergeDebugResources-75:/values-v16/values-v16.xml",
+            "map": [
+                {
+                    "source": "/Users/khushbuthakker/.gradle/caches/8.13/transforms/7ae542f240f024eccad679966b9adf0c/transformed/appcompat-1.6.1/res/values-v16/values-v16.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "5",
+                        "endColumns": "12",
+                        "endOffsets": "223"
+                    }
+                }
+            ]
+        }
+    ]
+}
